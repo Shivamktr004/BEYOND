@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beyond The Screen - Short Film Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #050505;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .cinzel { font-family: 'Cinzel', serif; }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .content-overlay {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Animated Title Gradient */
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .animate-gradient {
+            background-size: 300% 300%;
+            animation: gradientFlow 6s ease infinite;
+        }
+
+        /* Video Container Styling */
+        .video-bg-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 1920px;
+            aspect-ratio: 16/9;
+            overflow: hidden;
+            z-index: -1;
+            mask-image: radial-gradient(circle, black 40%, transparent 90%);
+            opacity: 0.5;
+            border-radius: 50px;
+        }
+
+        .video-bg-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Mute Button Pulse */
+        @keyframes pulse-gold {
+            0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(212, 175, 55, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+        }
+        .audio-toggle {
+            animation: pulse-gold 2s infinite;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(212, 175, 55, 0.8);
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.1);
+        }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.3s;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -2px;
+            left: 0;
+            background-color: #D4AF37;
+            transition: width 0.3s;
+        }
+        .nav-link:hover::after { width: 100%; }
+        .nav-link:hover { color: #D4AF37; }
+
+        .custom-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.884);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: rgb(0, 0, 0);
+            padding: 0.75rem;
+            border-radius: 8px;
+            width: 100%;
+            outline: none;
+        }
+
+        section { padding: 80px 20px; }
+    </style>
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Navigation Header -->
+    <nav class="fixed top-0 left-0 w-full z-50 bg-black/50 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="cinzel text-xl font-bold tracking-widest text-[#D4AF37]">BEYOND THE SCREEN</div>
+            <div class="hidden md:flex gap-8 text-sm font-medium uppercase tracking-tighter">
+                <a href="#home" class="nav-link">Home</a>
+                <a href="#about" class="nav-link">About Us</a>
+                <a href="#events" class="nav-link">Project</a>
+                <a href="#events" class="nav-link">Gallery</a>
+                <a href="#director" class="nav-link">Director</a>
+                <a href="#contact" class="nav-link">Contact Us</a>
+            </div>
+            <button onclick="openModal()" class="bg-[#D4AF37] text-black px-6 py-2 rounded-full text-xs font-bold hover:bg-white transition-colors">
+                SIGN UP
+            </button>
+        </div>
+    </nav>
+
+    <div class="content-overlay">
+        <!-- Hero Section -->
+        <section id="home" class="relative min-h-screen flex flex-col items-center justify-center pt-32 text-center px-4">
+            
+            <!-- Video Background -->
+            <div class="video-bg-container">
+                <video id="heroVideo" autoplay muted loop playsinline preload="auto">
+                    <!-- Replace the src with your actual file path. 
+                         Example placeholder used for visual verification -->
+                    <source src="D:\Project\GOLDEN AGE PICTURE\adyant.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+
+            <!-- Audio Toggle Button -->
+            <button id="muteBtn" onclick="toggleAudio()" class="audio-toggle fixed bottom-10 right-10 z-50 bg-[#D4AF37] text-black w-14 h-14 rounded-full flex items-center justify-center hover:scale-110 transition-transform">
+                <i id="muteIcon" class="fas fa-volume-mute text-xl"></i>
+            </button>
+
+            <h1 class="font-extrabold text-5xl md:text-8xl lg:text-9xl text-transparent bg-clip-text bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-500 animate-gradient cinzel mb-6 drop-shadow-2xl">
+                BEYOND THE SCREEN
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 tracking-[0.2em] mb-8 uppercase">A Cinematic Short Film Experience</p>
+            
+            <div class="flex flex-wrap justify-center gap-6 mt-6">
+                <button onclick="openModal()" class="bg-white text-black px-10 py-4 rounded-full font-bold hover:bg-[#D4AF37] hover:text-white transition-all transform hover:scale-105 shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+                    JOIN THE CREW
+                </button>
+            </div>
+        </section>
+
+        <!-- About Us Section -->
+        <section id="about" class="max-w-5xl mx-auto text-center">
+            <h2 class="text-4xl cinzel mb-10 text-[#D4AF37]">ABOUT BEYOND THE SCREEN</h2>
+            <div class="glass-card p-10 rounded-3xl leading-relaxed text-gray-300">
+                <p class="mb-6 text-lg">
+                    "Beyond The Screen" ek aisi pehal hai jo filmmaking ko sirf parde tak simit nahi rakhti. Hum un emotions aur kahaniyon ko dhundte hain jo audience ke dilon mein hamesha ke liye ghar kar jayein.
+                </p>
+                <div class="h-1 w-24 bg-[#D4AF37] mx-auto opacity-50"></div>
+            </div>
+        </section>
+        <!-- Events Section -->
+        <section id="events" class="max-w-6xl mx-auto">
+            <h2 class="text-4xl cinzel text-center mb-16 text-[#D4AF37]">UPCOMING PROJECTS</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass-card p-8 rounded-2xl">
+                    <div class="text-[#D4AF37] mb-4 text-3xl"><i class="fas fa-mask"></i></div>
+                    <h3 class="text-2xl cinzel mb-3">ACTORS CASTING</h3>
+                    <p class="text-gray-400 text-sm">Main auditions open hain. Humein aise actors chahiye jo "Beyond The Screen" perform kar sakein.</p>
+                </div>
+                <div class="glass-card p-8 rounded-2xl border-t-4 border-t-[#D4AF37]">
+                    <div class="text-[#D4AF37] mb-4 text-3xl"><i class="fas fa-scroll"></i></div>
+                    <h3 class="text-2xl cinzel mb-3">STORY PITCH</h3>
+                    <p class="text-gray-400 text-sm">Writers workshop: Original scripts ki entry chalu hai.</p>
+                </div>
+                <div class="glass-card p-8 rounded-2xl">
+                    <div class="text-[#D4AF37] mb-4 text-3xl"><i class="fas fa-map-marker-alt"></i></div>
+                    <h3 class="text-2xl cinzel mb-3">LOCATIONS</h3>
+                    <p class="text-gray-400 text-sm">North India ki heritage sites par scouting finalize ho rahi hai.</p>
+                </div>
+            </div>
+        </section>
+
+       
+        <!-- Director Intro Section -->
+        <section id="director" class="max-w-6xl mx-auto py-20">
+            <h2 class="text-4xl cinzel text-center mb-12 text-[#D4AF37]">DIRECTOR'S PROFILE</h2>
+            <div class="glass-card p-8 md:p-12 rounded-3xl flex flex-col md:flex-row items-center gap-10">
+                <div class="flex flex-col items-center flex-shrink-0">
+                    <div class="w-48 h-48 md:w-64 md:h-64 rounded-full overflow-hidden border-4 border-[#D4AF37] shadow-[0_0_30px_rgba(212,175,55,0.3)] mb-6">
+                        <img src="D:\Project\GOLDEN AGE PICTURE\SHRAWAN_PHOTO.jpg" alt="Shrawan Kumar" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400?text=Director'">
+                    </div>
+                    <!-- Director Name added here -->
+                    <h3 class="cinzel text-2xl md:text-3xl font-bold text-[#D4AF37] tracking-wider">DR.SHRAWAN KUMAR</h3>
+                    <p class="text-xs uppercase tracking-[0.3em] text-white/60 mt-2">Director & Visionary</p>
+                </div>
+                <div>
+                    <h3 class="text-4xl cinzel font-bold mb-4 hidden md:block">THE VISIONARY MIND</h3>
+                    <p class="text-[#D4AF37] text-xl font-bold mb-4">Master of Visual Storytelling</p>
+                    <p class="text-gray-400 mb-6 leading-relaxed">
+                        Industry ke sabse bade blockbusters ka hissa rehne ke baad, ab ek naye vision ke saath "Beyond The Screen" project lead kar rahe hain. Technical brilliance aur emotional depth ka anokha sangam.
+                    </p>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-white/5 p-4 rounded-xl text-center border border-white/10 hover:border-[#D4AF37] transition-all group">
+                            <span class="block text-xs uppercase text-[#D4AF37] mb-1 group-hover:text-white">Work</span>
+                            <span class="font-bold tracking-widest">KGF</span>
+                        </div>
+                        <div class="bg-white/5 p-4 rounded-xl text-center border border-white/10 hover:border-[#D4AF37] transition-all group">
+                            <span class="block text-xs uppercase text-[#D4AF37] mb-1 group-hover:text-white">Work</span>
+                            <span class="font-bold tracking-widest">BAHUBALI</span>
+                        </div>
+                        <div class="bg-white/5 p-2 rounded-xl text-center border border-white/10 hover:border-[#D4AF37] transition-all group">
+                            <span class="block text-xs uppercase text-[#D4AF37] mb-1 group-hover:text-white">Work</span>
+                            <span class="font-bold tracking-widest">DHURANDHAR</span>
+                        </div>
+                        <div class="bg-white/5 p-4 rounded-xl text-center border border-white/10 hover:border-[#D4AF37] transition-all group">
+                            <span class="block text-xs uppercase text-[#D4AF37] mb-1 group-hover:text-white">Work</span>
+                            <span class="font-bold tracking-widest">RRR</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Enhanced Footer -->
+        <footer class="bg-black/80 border-t border-white/10 pt-20 pb-10">
+            <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-3 gap-12 mb-16">
+                <div>
+                    <h4 class="cinzel text-xl text-[#D4AF37] mb-6">BEYOND THE SCREEN</h4>
+                    <p class="text-gray-400 text-sm">Defining the next era of cinematic storytelling.</p>
+                </div>
+                <div class="flex flex-col items-center text-center">
+                    <h4 class="cinzel text-xl mb-6">SOCIAL CONNECT</h4>
+                    <div class="flex gap-6 text-2xl">
+                        <a href="#" class="hover:text-red-600 transition-colors"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="hover:text-blue-600 transition-colors"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="hover:text-pink-500 transition-colors"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <h4 class="cinzel text-xl mb-6">ABOUT DEVELOPER</h4>
+                    <p class="text-gray-400 text-sm mb-4">Crafted with precision by <span class="text-[#D4AF37] font-bold underline">Elite Dev Studios</span></p>
+                    <div class="flex justify-end gap-4 text-lg">
+                        <a href="#" class="hover:text-[#D4AF37]"><i class="fab fa-github"></i></a>
+                        <a href="#" class="hover:text-[#D4AF37]"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center opacity-40 text-[10px] tracking-widest uppercase">
+                © 2026 Beyond The Screen Productions | All Rights Reserved
+            </div>
+        </footer>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="regModal" class="custom-modal">
+        <div class="bg-[#111] border border-[#D4AF37] p-8 rounded-2xl w-full max-w-md mx-4 relative shadow-2xl">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-500 hover:text-white text-xl">✕</button>
+            <h2 class="text-3xl cinzel text-[#D4AF37] mb-6 text-center">JOIN THE PROJECT</h2>
+            <form class="space-y-4" onsubmit="event.preventDefault(); alert('Application Submitted Successfully!'); closeModal();">
+                <input type="text" class="input-field" placeholder="Full Name" required>
+                <input type="text" class="input-field" placeholder="MOBILE NUMBER" required>
+                <select class="input-field" required>
+                    <option value="" disabled selected>Select Role</option>
+                    <option>Actor / Actress</option>
+                    <option>Assistant Director</option>
+                    <option>Video Editor</option>
+                    <option>Singer</option>
+                    <option>Music Director</option>
+                    <option>Cameraman</option>
+                    <option>Lightman</option>
+                    <option>Choreographer</option>
+                    <option>Stunt Choreographer</option>
+                    <option>Sponsor</option>
+                </select>
+                <input type="text" class="input-field" placeholder="Years of Experience" required>
+                <button type="submit" class="w-full bg-[#D4AF37] text-black py-4 rounded-lg font-bold mt-4 hover:bg-white transition-all">SUBMIT APPLICATION</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('heroVideo');
+        const muteBtn = document.getElementById('muteBtn');
+        const muteIcon = document.getElementById('muteIcon');
+
+        // Toggle Audio Function
+        function toggleAudio() {
+            if (video.muted) {
+                video.muted = false;
+                muteIcon.classList.remove('fa-volume-mute');
+                muteIcon.classList.add('fa-volume-up');
+                // Pulse effect on button when unmuted
+                muteBtn.style.animation = 'none'; 
+            } else {
+                video.muted = true;
+                muteIcon.classList.remove('fa-volume-up');
+                muteIcon.classList.add('fa-volume-mute');
+                muteBtn.style.animation = 'pulse-gold 2s infinite';
+            }
+        }
+
+        // Modal Logic
+        function openModal() { document.getElementById('regModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('regModal').style.display = 'none'; }
+        window.onclick = function(e) { if (e.target.id == 'regModal') closeModal(); }
+
+        // Particle Canvas Logic
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        
+        function resize() { 
+            canvas.width = window.innerWidth; 
+            canvas.height = window.innerHeight; 
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() { this.init(); }
+            init() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.5 + 0.1;
+                this.speedY = Math.random() * -0.3 - 0.1;
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+            update() {
+                this.y += this.speedY;
+                if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        for(let i=0; i<120; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        
+        // Ensure everything starts smoothly
+        window.onload = () => {
+            animate();
+            // Start video again just in case autoplay was throttled
+            video.play().catch(e => console.log("Autoplay blocked until interaction"));
+        };
+    </script>
+</body>
+</html>
